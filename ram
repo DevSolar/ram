@@ -65,6 +65,10 @@ ENV_SHELL="${SHELL:-/bin/bash}"
 
 # Launch subshell
 PS1="\[\033[1;36m\][RAM:$REPO_NAME]\[\033[0m\] \w \$ " "$ENV_SHELL" --rcfile <(echo '
-if [ -f ~/.bashrc ]; then source ~/.bashrc; fi
+if [ -f ~/.bashrc ]; then
+    source ~/.bashrc
+elif [ -f /etc/bash.bashrc ]; then
+    source /etc/bash.bashrc
+fi
 PS1="\[\033[1;36m\][RAM:'"$REPO_NAME"']\[\033[0m\] \w \$ "
 ')
