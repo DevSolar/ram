@@ -12,7 +12,8 @@
   - Tracked source files & persistent untracked files (e.g. `notes.txt`, `.env`) are mirrored back to disk.
   - Ignored build artifacts are automatically scrapped when the session ends.
 - **Safety Traps**: Gracefully captures `exit`, `Ctrl+D`, `Ctrl+C` (`SIGINT`), `SIGTERM`, and terminal hangups (`SIGHUP`) to guarantee changes sync back before cleaning up RAM.
-- **Visual Prompt Indicator**: Spawns an interactive shell with a modified `$PS1` prompt (`[RAM:repo-name]`) so you always know when you are working inside RAM.
+- **Visual Prompt Indicator**: Spawns an interactive shell with a contextual prompt (`[RAM:repo-name]`) displaying paths relative to the project root when inside the RAM workspace, and standard paths when outside.
+- **Quick Return (`ram`)**: Running `ram` without arguments inside the subshell acts like `cd`, quickly returning you to the root of the RAM workspace.
 
 ---
 
@@ -24,24 +25,6 @@
 
 ## Installation
 
-1. Clone this repository or copy the `ram` script to a directory in your `$PATH`:
-   ```bash
-   chmod +x ram
-   cp ram ~/.local/bin/ram   # or /usr/local/bin/ram
-   ```
+Drop the 'ram' script somewhere in your path. Make sure 'rsync' is installed.
 
-2. Ensure `rsync` and `git` are installed on your system:
-   ```bash
-   sudo apt install rsync git
-   ```
-
----
-
-## Usage
-
-Navigate to any Git repository root and run `ram`:
-
-```bash
-cd ~/projects/my-app
-ram
-```
+Navigate to any Git repository root and run `ram` (or run `ram <path-to-repo>`).

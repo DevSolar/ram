@@ -64,11 +64,36 @@ cd "$RAM_DIR"
 ENV_SHELL="${SHELL:-/bin/bash}"
 
 # Launch subshell
-PS1="\[\033[1;36m\][RAM:$REPO_NAME]\[\033[0m\] \w \$ " "$ENV_SHELL" --rcfile <(echo '
+"$ENV_SHELL" --rcfile <(cat << EOF
 if [ -f ~/.bashrc ]; then
     source ~/.bashrc
 elif [ -f /etc/bash.bashrc ]; then
     source /etc/bash.bashrc
 fi
-PS1="\[\033[1;36m\][RAM:'"$REPO_NAME"']\[\033[0m\] \w \$ "
-')
+
+__ram_prompt_dir() {
+    local dir="\$PWD"
+    if [ "\$dir" = "$RAM_DIR" ]; then
+        echo "."
+    elif [[ "\$dir" == "$RAM_DIR"/* ]]; then
+        echo ".\${dir#$RAM_DIR}"
+    elif [[ "\$dir" == "\$HOME" ]]; then
+        echo "~"
+    elif [[ "\$dir" == "\$HOME"/* ]]; then
+        echo "~\${dir#\$HOME}"
+    else
+        echo "\$dir"
+    fi
+}
+
+ram() {
+    if [ "\$#" -eq 0 ]; then
+        cd "$RAM_DIR"
+    else
+        command ram "\$@"
+    fi
+}
+
+PS1="\[\033[1;36m\][RAM:$REPO_NAME]\[\033[0m\] \\\$(__ram_prompt_dir) \\\$ "
+EOF
+)
