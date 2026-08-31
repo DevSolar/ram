@@ -14,6 +14,35 @@ if [ ! -d "$SRC_DIR/.git" ]; then
 fi
 
 REPO_NAME="$(basename "$SRC_DIR")"
+RAM_SCREEN_NAME="ram-$REPO_NAME"
+
+# Check if screen is installed
+if ! command -v screen >/dev/null 2>&1; then
+    echo "Error: 'screen' (GNU screen) is required but not installed." >&2
+    exit 1
+fi
+
+# Clean up any dead/zombie screen sessions first
+screen -wipe >/dev/null 2>&1 || true
+
+# 2. Encapsulate session in GNU screen unless already inside this screen session
+if [ -z "$RAM_IN_SCREEN" ]; then
+    # Check if a session already exists for this repository
+    if screen -ls | grep -qE "^[[:space:]]*[0-9]+\\.${RAM_SCREEN_NAME}[[:space:]]"; then
+        echo -e "\033[1;33m[RAM-DISK]\033[0m Reattaching to existing RAM session for '$REPO_NAME'..."
+        exec screen -d -r "$RAM_SCREEN_NAME"
+    fi
+
+    # Check if we are currently inside an outer screen session
+    if [ -n "$STY" ]; then
+        echo -e "\033[1;33m[RAM-DISK]\033[0m Notice: Running inside existing screen session ($STY). Launching nested screen session."
+    fi
+
+    echo -e "\033[1;34m[RAM-DISK]\033[0m Starting RAM session inside GNU screen ($RAM_SCREEN_NAME)..."
+    export RAM_IN_SCREEN=1
+    exec screen -S "$RAM_SCREEN_NAME" "$0" "$@"
+fi
+
 RAM_BASE="/dev/shm/ram-workspaces"
 RAM_DIR="$RAM_BASE/${REPO_NAME}-$$"
 
@@ -57,7 +86,8 @@ rsync -a \
 ln -s "$SRC_DIR/.git" "$RAM_DIR/.git"
 
 echo -e "\033[1;32m[RAM-DISK]\033[0m Workspace ready at $RAM_DIR"
-echo -e "\033[1;32m[RAM-DISK]\033[0m Type 'exit' or Ctrl+D when finished.\n"
+echo -e "\033[1;32m[RAM-DISK]\033[0m Encapsulated by GNU screen ('$RAM_SCREEN_NAME')."
+echo -e "\033[1;32m[RAM-DISK]\033[0m Type 'exit' to sync and quit, or detach with 'Ctrl+A, D'.\n"
 
 # Enter interactive subshell inside RAM with custom prompt indicator
 cd "$RAM_DIR"
